@@ -33,7 +33,6 @@ FUEL_TYPES = {"diesel", "e5", "e10"}
 CONF_FUEL_TYPE = "fuel_type"
 CONF_RADIUS = "radius"
 
-DEFAULT_NAME = "Tankerkoenig"
 DEFAULT_RADIUS = 1.5
 
 ATTR_BRAND = "brand"
@@ -48,7 +47,7 @@ PLATFORM_SCHEMA = SENSOR_PLATFORM_SCHEMA.extend(
     {
         vol.Required(CONF_API_KEY): cv.string,
         vol.Required(CONF_FUEL_TYPE): vol.All(cv.string, vol.In(FUEL_TYPES)),
-        vol.Optional(CONF_NAME, default=DEFAULT_NAME): cv.string,
+        vol.Required(CONF_NAME): cv.string,
         vol.Optional(CONF_RADIUS, default=DEFAULT_RADIUS): cv.positive_float,
         vol.Optional(CONF_UNIQUE_ID): cv.string,
     }

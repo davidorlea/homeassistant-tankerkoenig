@@ -28,16 +28,16 @@ def test_setup_platform_with_full_configuration() -> None:
             "platform": "tankerkoenig",
             "api_key": "some-api-key",
             "fuel_type": "diesel",
-            "name": "Tankerkoenig Diesel",
-            "unique_id": "tankerkoenig_diesel",
+            "name": "My Tankerkoenig",
+            "unique_id": "my_tankerkoenig",
         }
     )
     setup_platform(hass, config, add_entities)
 
     add_entities.assert_called_once()
     (sensor,) = add_entities.call_args.args[0]
-    assert sensor.name == "Tankerkoenig Diesel"
-    assert sensor.unique_id == "tankerkoenig_diesel"
+    assert sensor.name == "My Tankerkoenig"
+    assert sensor.unique_id == "my_tankerkoenig"
 
 
 def test_setup_platform_with_minimal_configuration() -> None:
@@ -49,13 +49,14 @@ def test_setup_platform_with_minimal_configuration() -> None:
             "platform": "tankerkoenig",
             "api_key": "some-api-key",
             "fuel_type": "diesel",
+            "name": "My Tankerkoenig",
         }
     )
     setup_platform(hass, config, add_entities)
 
     add_entities.assert_called_once()
     (sensor,) = add_entities.call_args.args[0]
-    assert sensor.name == "Tankerkoenig"
+    assert sensor.name == "My Tankerkoenig"
     assert sensor.unique_id is None
 
 
