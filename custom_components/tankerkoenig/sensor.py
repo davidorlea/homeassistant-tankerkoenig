@@ -5,7 +5,7 @@ import logging
 from typing import Any, cast
 
 from homeassistant.components.sensor import (
-    PLATFORM_SCHEMA,
+    PLATFORM_SCHEMA as SENSOR_PLATFORM_SCHEMA,
     SensorEntity,
     SensorStateClass,
 )
@@ -14,6 +14,7 @@ from homeassistant.const import (
     ATTR_LONGITUDE,
     CONF_API_KEY,
     CONF_NAME,
+    CONF_UNIQUE_ID,
 )
 from homeassistant.core import HomeAssistant
 import homeassistant.helpers.config_validation as cv
@@ -43,12 +44,13 @@ UNIT_EURO_PER_LITER = "EUR/L"
 ICON = "mdi:gas-station"
 ATTRIBUTION = "Data provided by Tankerkönig"
 
-PLATFORM_SCHEMA = PLATFORM_SCHEMA.extend(
+PLATFORM_SCHEMA = SENSOR_PLATFORM_SCHEMA.extend(
     {
         vol.Required(CONF_API_KEY): cv.string,
         vol.Required(CONF_FUEL_TYPE): vol.All(cv.string, vol.In(FUEL_TYPES)),
         vol.Optional(CONF_NAME, default=DEFAULT_NAME): cv.string,
         vol.Optional(CONF_RADIUS, default=DEFAULT_RADIUS): cv.positive_float,
+        vol.Optional(CONF_UNIQUE_ID): cv.string,
     }
 )
 
@@ -65,13 +67,18 @@ def setup_platform(
     fuel_type: str = config[CONF_FUEL_TYPE]
     name: str = config[CONF_NAME]
     radius: float = config[CONF_RADIUS]
+    unique_id: str | None = config.get(CONF_UNIQUE_ID)
 
     latitude: float = hass.config.latitude
     longitude: float = hass.config.longitude
 
     api: TankerkoenigApi = TankerkoenigApi(api_key)
     add_entities(
-        [TankerkoenigSensor(api, name, latitude, longitude, radius, fuel_type)]
+        [
+            TankerkoenigSensor(
+                api, name, latitude, longitude, radius, fuel_type, unique_id
+            )
+        ]
     )
 
 
@@ -137,16 +144,18 @@ class TankerkoenigSensor(SensorEntity):
         longitude: float,
         radius: float,
         fuel_type: str,
+        unique_id: str | None = None,
     ) -> None:
         """Initialize the Tankerkönig Sensor."""
         self._api: TankerkoenigApi = api
-        self._attr_name = name
         self._latitude: float = latitude
         self._longitude: float = longitude
         self._radius: float = radius
         self._fuel_type: str = fuel_type
+        self._attr_name = name
         self._attr_native_value: float | None = None
         self._attr_extra_state_attributes: dict[str, Any] = {}
+        self._attr_unique_id = unique_id
 
     @Throttle(MIN_TIME_BETWEEN_UPDATES)
     def update(self) -> None:

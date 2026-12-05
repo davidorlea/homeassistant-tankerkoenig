@@ -3,13 +3,60 @@
 from collections.abc import Mapping
 import json
 from typing import Any
+from unittest.mock import Mock
 
 from homeassistant.components.sensor import SensorStateClass
+from homeassistant.core import HomeAssistant
 import pytest
 import requests
 import requests_mock
 
-from custom_components.tankerkoenig.sensor import TankerkoenigApi, TankerkoenigSensor
+from custom_components.tankerkoenig.sensor import (
+    PLATFORM_SCHEMA,
+    TankerkoenigApi,
+    TankerkoenigSensor,
+    setup_platform,
+)
+
+
+def test_setup_platform_with_full_configuration() -> None:
+    """Test that platform setup with full configuration is successful."""
+    hass = Mock(spec=HomeAssistant, config=Mock(latitude=5.0, longitude=5.0))
+    add_entities = Mock()
+    config = PLATFORM_SCHEMA(
+        {
+            "platform": "tankerkoenig",
+            "api_key": "some-api-key",
+            "fuel_type": "diesel",
+            "name": "Tankerkoenig Diesel",
+            "unique_id": "tankerkoenig_diesel",
+        }
+    )
+    setup_platform(hass, config, add_entities)
+
+    add_entities.assert_called_once()
+    (sensor,) = add_entities.call_args.args[0]
+    assert sensor.name == "Tankerkoenig Diesel"
+    assert sensor.unique_id == "tankerkoenig_diesel"
+
+
+def test_setup_platform_with_minimal_configuration() -> None:
+    """Test that platform setup with minimal configuration is successful."""
+    hass = Mock(spec=HomeAssistant, config=Mock(latitude=5.0, longitude=5.0))
+    add_entities = Mock()
+    config = PLATFORM_SCHEMA(
+        {
+            "platform": "tankerkoenig",
+            "api_key": "some-api-key",
+            "fuel_type": "diesel",
+        }
+    )
+    setup_platform(hass, config, add_entities)
+
+    add_entities.assert_called_once()
+    (sensor,) = add_entities.call_args.args[0]
+    assert sensor.name == "Tankerkoenig"
+    assert sensor.unique_id is None
 
 
 def extra_state_attributes(sensor: TankerkoenigSensor) -> Mapping[str, Any]:
