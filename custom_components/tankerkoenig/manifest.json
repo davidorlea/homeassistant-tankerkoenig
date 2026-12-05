@@ -1,7 +1,9 @@
 {
   "domain": "tankerkoenig",
   "name": "Tankerkoenig Sensor",
+  "categories": ["vehicles_transport.cars_evs"],
   "codeowners": ["@davidorlea"],
+  "connectivity": ["cloud"],
   "dependencies": [],
   "documentation": "https://github.com/davidorlea/homeassistant-tankerkoenig",
   "integration_type": "service",
